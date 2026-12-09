@@ -1,0 +1,106 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIT SPACE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px 18px;background:#f3f1ed;color:#242424;font-family:Arial,sans-serif}
+main{max-width:480px;margin:auto}
+h1{text-align:center;letter-spacing:5px;font-size:36px}
+.subtitle{text-align:center;color:#777;letter-spacing:2px;font-size:12px;margin-bottom:30px}
+.card{background:white;padding:24px;border-radius:24px}
+label{display:block;margin:18px 0 8px;font-size:14px;font-weight:bold}
+input,select{width:100%;padding:15px 12px;border:1px solid #deded8;border-radius:12px;background:#fafaf8;font-size:16px;color:#242424}
+button{width:100%;padding:18px;margin-top:24px;border:0;border-radius:14px;background:#242424;color:white;font-size:16px;font-weight:bold}
+.result{margin-top:20px;padding:24px;background:#e4ebdc;border-radius:24px;text-align:center}
+.calories{font-size:42px;font-weight:bold;margin:12px 0}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.macro{background:white;border-radius:14px;padding:16px 5px;font-size:13px}
+.macro strong{display:block;font-size:22px;margin-bottom:6px}
+small{display:block;font-size:12px;line-height:1.6;color:#666;margin-top:20px}
+footer{text-align:center;font-size:11px;letter-spacing:2px;color:#888;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+<h1>FIT SPACE</h1>
+<div class="subtitle">NUTRITION & FITNESS</div>
+<div class="card">
+<h2>Твоя норма питания</h2>
+<p>Рассчитай свою суточную норму калорий и БЖУ.</p>
+<form id="calculator">
+<label>Возраст, лет</label>
+<input id="age" type="number" min="18" max="100" placeholder="30" required>
+<label>Рост, см</label>
+<input id="height" type="number" min="120" max="220" placeholder="165" required>
+<label>Вес, кг</label>
+<input id="weight" type="number" min="30" max="300" step="0.1" placeholder="60" required>
+<label>Физическая активность</label>
+<select id="activity">
+<option value="1.2">Минимальная активность</option>
+<option value="1.375">Лёгкая активность</option>
+<option value="1.55">Средняя активность</option>
+<option value="1.725">Высокая активность</option>
+</select>
+<label>Твоя цель</label>
+<select id="goal">
+<option value="1">Поддержание веса</option>
+<option value="0.9">Снижение веса</option>
+<option value="1.1">Набор мышечной массы</option>
+</select>
+<button type="submit">Рассчитать мою норму</button>
+</form>
+</div>
+<div id="result" class="result" hidden>
+Твоя суточная норма
+<div class="calories" id="kcal"></div>
+ккал в день
+<div class="macros">
+<div class="macro"><strong id="protein"></strong>Белки</div>
+<div class="macro"><strong id="fat"></strong>Жиры</div>
+<div class="macro"><strong id="carbs"></strong>Углеводы</div>
+</div>
+<small>Это ориентировочная стартовая норма, а не строгая цель.</small>
+</div>
+<p id="error" role="alert"></p>
+<small>
+Для здоровых взрослых женщин. Формула Миффлина — Сан Жеора. Белок — 1,8 г/кг, жиры — 0,9 г/кг, углеводы — оставшаяся калорийность. Корректировка калорийности для снижения или набора веса — 10%. Не предназначено для беременных, кормящих, людей с расстройствами пищевого поведения или заболеваниями, требующими специальной диеты.
+</small>
+<footer>FIT SPACE • BY JULIA</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+el("calculator").addEventListener("submit",function(e){
+e.preventDefault();
+const age=Number(el("age").value);
+const h=Number(el("height").value);
+const w=Number(el("weight").value);
+const a=Number(el("activity").value);
+const g=Number(el("goal").value);
+const bmi=w/Math.pow(h/100,2);
+const kcal=Math.round((10*w+6.25*h-5*age-161)*a*g);
+const p=Math.round(w*1.8);
+const f=Math.round(w*0.9);
+const c=Math.round((kcal-p*4-f*9)/4);
+el("result").hidden=true;
+el("error").textContent="";
+if(bmi<18.5||bmi>=30||kcal<1200||c<0||(g<1&&bmi<20)){
+el("error").textContent="Для твоих параметров необходим индивидуальный расчёт со специалистом.";
+return;
+}
+el("kcal").textContent=kcal;
+el("protein").textContent=p+" г";
+el("fat").textContent=f+" г";
+el("carbs").textContent=c+" г";
+el("result").hidden=false;
+el("result").scrollIntoView({behavior:"smooth"});
+});
+el("calculator").addEventListener("input",function(){
+el("result").hidden=true;
+el("error").textContent="";
+});
+</script>
+</body>
+</html>
